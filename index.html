@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A sweater for Weam, from Ave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a small gift between friends
+   IDEA: a knitting pattern written as code that, when run, knits the sweater
+   PICTURE: the sage green sweater appearing stitch by stitch, yarn trailing from a ball
+   COLOUR and TYPE: sage green on a deep night ground; Fredoka titles, JetBrains Mono code, Caveat note
+   LAYOUT: one centred column: code card, then sweater, then note */
+:root{color-scheme:dark;--m:#9caf88;--d:#6f8560;--band:#56704c;--c:#fbf6e9;--ink:#4a6340;--hi:#e6efd9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 50% 30%,#3d4d38 0%,#1b2419 85%) fixed;color:var(--hi);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+main{position:relative;max-width:620px;margin:0 auto;padding:clamp(28px,6vh,64px) 18px 48px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:100vh;justify-content:center}
+h1{margin:0;font-weight:600;font-size:clamp(26px,6vw,38px);line-height:1.1;text-align:center;text-wrap:balance}
+.sub{margin:-12px 0 0;opacity:.75;text-align:center;font-size:16px}
+</style>
+<div class="snow" id="snow"></div>
+<main>
+<h1>A sweater for Weam</h1>
+<p class="sub" id="sub">Tap the code to knit it</p>
+
+<style>
+.code{width:100%;background:rgba(10,10,18,.72);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+ box-shadow:0 18px 40px rgba(0,0,0,.35);font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;color:#e7e3f0;cursor:pointer;
+ transition:transform .25s,box-shadow .25s,opacity .5s,max-height .7s;overflow:hidden;max-height:400px;text-align:left;padding:0;display:block}
+.code:hover{transform:translateY(-2px);box-shadow:0 22px 48px rgba(0,0,0,.45)}
+.code:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.bar span{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar span:nth-child(2){background:#febc2e}.bar span:nth-child(3){background:#28c840}
+.bar em{margin-left:auto;font-style:normal;font-size:12px;opacity:.6}
+pre{margin:0;padding:14px 18px 6px;overflow-x:auto;white-space:pre}
+.k{color:#c792ea}.f{color:#82aaff}.s{color:#c3e88d}.p{color:#89ddff}.cm{color:#7f8aa3}
+.run{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 16px 16px;min-height:48px;border-radius:12px;
+ background:var(--m);color:var(--c);font:600 17px Fredoka,sans-serif}
+.run::before{content:"";border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.code.done{max-height:0;opacity:0;margin-bottom:-22px;border-width:0;pointer-events:none}
+</style>
+<button class="code" id="code" type="button" aria-label="Run the code to knit the sweater">
+<div class="bar"><span></span><span></span><span></span><em>sweater.js</em></div>
+<pre><span class="cm">// a sweater from Ave, knitted just for you</span>
+<span class="k">const</span> sweater <span class="p">=</span> <span class="f">knit</span>({
+  <span class="p">for:</span>   <span class="s">"Weam"</span>,
+  <span class="p">color:</span> <span class="s">"sage green"</span>,
+  <span class="p">love:</span>  <span class="k">Infinity</span>
+});
+
+sweater.<span class="f">run</span>();</pre>
+<div class="run">Run &amp; knit</div>
+</button>
+
+<style>
+.stage{position:relative;width:100%;aspect-ratio:1086/760;display:none}
+.stage.on{display:block}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{font:13px "JetBrains Mono",monospace;opacity:.7;min-height:20px;text-align:center}
+</style>
+<div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="yarn"></canvas></div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<style>
+.note{position:relative;background:#fffaf0;color:var(--ink);font:700 clamp(30px,7vw,46px)/1.05 Caveat,cursive;padding:22px 34px 24px;
+ border-radius:14px;text-align:center;max-width:520px;box-shadow:0 12px 28px rgba(0,0,0,.35);
+ opacity:0;transform:rotate(-2deg) translateY(20px) scale(.96);transition:opacity .8s,transform .8s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.note.on{opacity:1;transform:rotate(-2deg) translateY(0) scale(1)}
+.note::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:var(--m);opacity:.8;transform:rotate(3deg)}
+.again{background:none;border:1px solid rgba(255,255,255,.3);color:var(--hi);font:500 15px Fredoka,sans-serif;border-radius:999px;
+ min-height:44px;padding:0 20px;cursor:pointer;opacity:0;transition:opacity .6s;pointer-events:none}
+.again.on{opacity:1;pointer-events:auto}
+.again:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+</style>
+<!-- the song: keep heather.mp3 in the same folder as this file -->
+<audio id="song" src="heather.mp3" preload="auto"></audio>
+<div class="note" id="note">I hope next year you get it<br>from the loml &#9829;<span style="display:block;margin-top:10px;font-size:.62em;opacity:.8">— from Ave</span></div>
+<button class="again" id="again" type="button">Knit it again</button>
+</main>
+
+<script>
+{
+const C={m:"#9caf88",d:"#6f8560",band:"#56704c",c:"#fbf6e9"};
+const NAME="Weam".toUpperCase();
+const FONT={A:["01110","10001","10001","11111","10001","10001","10001"],E:["11111","10000","10000","11110","10000","10000","11111"],
+G:["01110","10001","10000","10111","10001","10001","01111"],L:["10000","10000","10000","10000","10000","10000","11111"],
+M:["10001","11011","10101","10101","10001","10001","10001"],R:["11110","10001","10001","11110","10100","10010","10001"],
+S:["01111","10000","10000","01110","00001","00001","11110"],W:["10001","10001","10001","10101","10101","11011","10001"],
+Y:["10001","10001","01010","00100","00100","00100","00100"],Z:["11111","00001","00010","00100","01000","10000","11111"]};
+const COLS=77,ROWS=47,BL=14,BR=62,CX=(BL+BR)/2;
+const neck={0:9,1:8,2:7,3:5};
+const g=new Map();const key=(c,r)=>c+","+r;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const set=(c,r,col,kind)=>g.set(key(c,r),{c,r,col,kind,f:.93+rnd()*.12});
+for(let r=0;r<ROWS;r++)for(let c=BL;c<=BR;c++){const hw=neck[r]??-1;if(Math.abs(c-CX)<=hw)continue;set(c,r,C.m,"knit")}
+for(const v of [...g.values()]){let near=false;for(let c2=v.c-2;c2<=v.c+2;c2++)for(let r2=v.r-2;r2<=v.r;r2++)if(Math.abs(c2-CX)<=(neck[r2]??-1))near=true;if(near){v.col=C.d;v.kind="rib"}}
+for(const side of[0,1])for(let r=1;r<41;r++){const b=r<12?13:13-Math.floor((r-12)/3);for(let k=0;k<8;k++){let c=b-k;if(side)c=COLS-1-c;const rib=r>=37;set(c,r,rib?C.d:C.m,rib?"rib":"knit")}}
+for(let c=BL;c<=BR;c++)for(let r=ROWS-4;r<ROWS;r++)set(c,r,C.d,"rib");
+const paint=(c,r,col)=>{const v=g.get(key(c,r));if(v&&v.kind==="knit")v.col=col};
+// simple stripes on body and sleeves
+for(const v of g.values())if(v.kind==="knit"&&(v.r===31||v.r===33))v.col=C.c;
+for(const v of g.values())if(v.kind==="knit"&&v.r===32)v.col=C.band;
+// name band
+const ny=19;for(let r=ny-3;r<=ny+9;r++)for(let c=BL;c<=BR;c++)paint(c,r,C.band);
+for(let c=BL;c<=BR;c++){paint(c,ny-3,C.c);paint(c,ny+9,C.c)}
+const w=NAME.length*6-1,sx=Math.round(CX-(w-1)/2);
+[...NAME].forEach((ch,i)=>(FONT[ch]||[]).forEach((row,y)=>[...row].forEach((b,x)=>{if(b==="1")paint(sx+i*6+x,ny+y,C.c)})));
+
+// knitting order: bottom row first, back and forth like real knitting
+const cells=[...g.values()].sort((a,b)=>b.r-a.r||(((ROWS-a.r)%2?-1:1)*(a.c-b.c)));
+
+const cv=document.getElementById("cv"),yc=document.getElementById("yarn"),stage=document.getElementById("stage");
+const ctx=cv.getContext("2d"),yx=yc.getContext("2d");
+let cw,ch,dpr;
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);const k=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))));return`rgb(${k})`};
+function size(){dpr=window.devicePixelRatio||1;const W=stage.clientWidth,H=stage.clientHeight;
+ for(const c of[cv,yc]){c.width=W*dpr;c.height=H*dpr}cw=W/(COLS+0.6);ch=H/(ROWS+0.6);ctx.setTransform(dpr,0,0,dpr,0,0);yx.setTransform(dpr,0,0,dpr,0,0)}
+function stitch(v){const x=(v.c+.3)*cw,y=(v.r+.3)*ch,line=shade(v.col,.72);
+ if(v.kind==="knit"){for(const [dx,rot,f] of[[.3,-.49,v.f],[.7,.49,v.f*1.12]]){ctx.beginPath();ctx.ellipse(x+cw*dx,y+ch*.5,cw*.27,ch*.55,rot,0,Math.PI*2);
+  ctx.fillStyle=shade(v.col,f);ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle=line;ctx.stroke()}}
+ else{ctx.beginPath();ctx.roundRect(x+cw*.12,y-1,cw*.76,ch+2,cw*.38);ctx.fillStyle=shade(v.col,v.c%2?v.f*1.12:v.f);ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle=line;ctx.stroke()}}
+function yarn(v){yx.clearRect(0,0,yc.width,yc.height);if(!v)return;
+ const W=stage.clientWidth,H=stage.clientHeight,bx=W*.94,by=H*.93,tx=(v.c+.8)*cw,ty=(v.r+.8)*ch;
+ yx.beginPath();yx.moveTo(bx,by);yx.quadraticCurveTo((bx+tx)/2,Math.max(by,ty)+40,tx,ty);yx.strokeStyle=shade(C.m,1.55);yx.lineWidth=2.2;yx.stroke();
+ yx.beginPath();yx.arc(bx,by,W*.04,0,Math.PI*2);yx.fillStyle=shade(C.m,1.3);yx.fill();
+ yx.strokeStyle=shade(C.m,.7);yx.lineWidth=1.2;for(let i=-2;i<=2;i++){yx.beginPath();yx.ellipse(bx,by,W*.04,W*.012*Math.abs(i)+2,i*.6,0,Math.PI*2);yx.stroke()}
+ // needle
+ yx.save();yx.translate(tx,ty);yx.rotate(-.7);yx.fillStyle="#d8c7a3";yx.fillRect(-2,-cw*3,4,cw*6);yx.beginPath();yx.arc(0,-cw*3,4.5,0,Math.PI*2);yx.fill();yx.restore()}
+
+const note=document.getElementById("note"),again=document.getElementById("again"),status=document.getElementById("status"),
+ code=document.getElementById("code"),sub=document.getElementById("sub");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let raf=0;
+function knit(){cancelAnimationFrame(raf);note.classList.remove("on");again.classList.remove("on");
+ stage.classList.add("on");size();ctx.clearRect(0,0,cv.width,cv.height);
+ if(reduce){cells.forEach(stitch);finish();return}
+ const total=5200;let start=null,done=0;
+ const step=t=>{if(start===null)start=t;const want=Math.min(cells.length,Math.floor((t-start)/total*cells.length));
+  while(done<want)stitch(cells[done++]);
+  const row=done?cells[done-1].r:ROWS;status.textContent=`knitting row ${ROWS-row} of ${ROWS}…`;
+  yarn(cells[done-1]);if(done<cells.length)raf=requestAnimationFrame(step);else finish()};
+ raf=requestAnimationFrame(step)}
+function finish(){yarn(null);status.textContent="✓ sweater.run() — done";setTimeout(()=>note.classList.add("on"),250);setTimeout(()=>again.classList.add("on"),1100)}
+const song=document.getElementById("song");
+function playSong(){song.currentTime=0;song.play().catch(()=>console.log("put heather.mp3 next to this file"))}
+code.addEventListener("click",()=>{playSong();code.classList.add("done");sub.textContent="Knitting with love…";knit()});
+again.addEventListener("click",()=>{playSong();knit()});
+const ro=new ResizeObserver(()=>{if(stage.classList.contains("on")&&!raf){}});ro.observe(stage);
+addEventListener("resize",()=>{if(stage.classList.contains("on")){cancelAnimationFrame(raf);size();ctx.clearRect(0,0,cv.width,cv.height);cells.forEach(stitch);yarn(null)}});
+
+// snow
+const sn=document.getElementById("snow");sn.innerHTML=Array.from({length:40},()=>{const d=2+Math.random()*5;
+ return`<i style="left:${Math.random()*100}%;width:${d}px;height:${d}px;opacity:${(.3+Math.random()*.5).toFixed(2)};animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s"></i>`}).join("");
+}
+</script>
+</body>
+</html>
